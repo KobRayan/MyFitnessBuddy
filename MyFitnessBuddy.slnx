@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="MyFitnessBuddy.csproj" />
+  <Project Path="MyFitnessBuddy.Data/MyFitnessBuddy.Data.csproj" />
+  <Project Path="MyFitnessBuddy.ViewModel/MyFitnessBuddy.ViewModel.csproj" />
+</Solution>
