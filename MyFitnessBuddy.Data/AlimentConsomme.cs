@@ -24,6 +24,6 @@ namespace MyFitnessBuddy.Data
         #region Propriété de navigation
         [Required]
         public virtual Aliment Aliment { get; set; }
-        #region
+        #endregion
     }
 }
