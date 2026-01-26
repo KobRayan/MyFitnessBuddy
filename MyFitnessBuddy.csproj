@@ -9,10 +9,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\MyFitnessBuddy.Data\MyFitnessBuddy.Data.csproj" />
-    <ProjectReference Include="..\MyFitnessBuddy.ViewModel\MyFitnessBuddy.ViewModel.csproj" />
     <ProjectReference Include="MyFitnessBuddy.Data\MyFitnessBuddy.Data.csproj" />
     <ProjectReference Include="MyFitnessBuddy.ViewModel\MyFitnessBuddy.ViewModel.csproj" />
+ 
   </ItemGroup>
 
 </Project>
