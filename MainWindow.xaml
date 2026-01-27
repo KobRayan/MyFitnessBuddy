@@ -1,149 +1,187 @@
 ﻿<Window x:Class="MyFitnessBuddy.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Mon Calculateur de Calories" Height="600" Width="1000">
+        Title="MyFitnessBuddy - Suivi Quotidien" Height="750" Width="1100"
+        Background="#F4F7F9" WindowStartupLocation="CenterScreen">
 
-    <Grid Margin="10">
+    <Window.Resources>
+        <SolidColorBrush x:Key="MFPBlue" Color="#0072BC"/>
+        <SolidColorBrush x:Key="MFPYellow" Color="#FFDD33"/>
+        <SolidColorBrush x:Key="BorderGray" Color="#E0E0E0"/>
+
+        <Style TargetType="ComboBox">
+            <Setter Property="Padding" Value="10,6"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Style.Resources>
+                <Style TargetType="Border">
+                    <Setter Property="CornerRadius" Value="6"/>
+                </Style>
+            </Style.Resources>
+        </Style>
+
+        <Style x:Key="ModernListView" TargetType="ListView">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="ItemContainerStyle">
+                <Setter.Value>
+                    <Style TargetType="ListViewItem">
+                        <Setter Property="Margin" Value="0,0,0,5"/>
+                        <Setter Property="Background" Value="White"/>
+                        <Setter Property="BorderBrush" Value="{StaticResource BorderGray}"/>
+                        <Setter Property="BorderThickness" Value="0,0,0,1"/>
+                        <Setter Property="Padding" Value="5"/>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ModernButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource MFPBlue}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="15,8"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Style.Resources>
+                <Style TargetType="Border">
+                    <Setter Property="CornerRadius" Value="8"/>
+                </Style>
+            </Style.Resources>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="25">
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="1*" />
-            <ColumnDefinition Width="1*" />
+            <ColumnDefinition Width="380" />
+            <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
-        <DockPanel Grid.Column="0" LastChildFill="True" Margin="0,0,10,0">
+        <DockPanel Grid.Column="0" LastChildFill="True" Margin="0,0,25,0">
+            <Button DockPanel.Dock="Bottom" Content="CRÉER UN NOUVEL ALIMENT" Height="45" Margin="0,15,0,0"
+                    Style="{StaticResource ModernButtonStyle}" Command="{Binding OuvrirFenetreCreationCommand}"/>
 
-            <Button DockPanel.Dock="Bottom" 
-                    Content="Créer un nouvel Aliment (Base de données)" 
-                    Height="40" Margin="0,10,0,0"
-                    Command="{Binding OuvrirFenetreCreationCommand}"/>
-
-            <Border BorderBrush="Gray" BorderThickness="1" Padding="10" CornerRadius="5">
+            <Border Background="White" CornerRadius="15" Padding="25">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="15" Direction="-90" ShadowDepth="1" Opacity="0.1"/>
+                </Border.Effect>
                 <StackPanel>
-                    <TextBlock Text="Ajouter un aliment au repas" FontWeight="Bold" FontSize="16" Margin="0,0,0,10"/>
+                    <TextBlock Text="AJOUTER UN REPAS" FontWeight="Black" FontSize="20" Foreground="{StaticResource MFPBlue}" Margin="0,0,0,25"/>
 
-                    <TextBlock Text="Sélectionner un aliment :" />
-                    <ComboBox ItemsSource="{Binding AlimentsDisponibles}" 
-                              SelectedItem="{Binding AlimentSelectionne}"
-                              DisplayMemberPath="Nom" 
-                              Height="30" Margin="0,5,0,10"/>
+                    <TextBlock Text="Aliment" FontWeight="Bold" Margin="0,0,0,5"/>
+                    <ComboBox ItemsSource="{Binding AlimentsDisponibles}" SelectedItem="{Binding AlimentSelectionne}"
+                              DisplayMemberPath="Nom" Height="40" Margin="0,0,0,5"/>
 
-                    <Button Content="Inspecter l'aliment sélectionné" 
-                            Command="{Binding InspecterAlimentCommand}" 
-                            HorizontalAlignment="Right" Margin="0,0,0,10"/>
+                    <Button Content="Modifier l'aliment" Command="{Binding InspecterAlimentCommand}" 
+                            HorizontalAlignment="Right" Background="Transparent" Foreground="{StaticResource MFPBlue}" 
+                            BorderThickness="0" Margin="0,0,0,20" FontSize="12" Cursor="Hand"/>
 
-                    <TextBlock Text="Pour quel repas ?" />
-                    <ComboBox ItemsSource="{Binding ListeDesRepas}" 
-                              SelectedItem="{Binding RepasSelectionne}"
-                              Height="30" Margin="0,5,0,10"/>
+                    <TextBlock Text="Moment du repas" FontWeight="Bold" Margin="0,0,0,5"/>
+                    <ComboBox ItemsSource="{Binding ListeDesRepas}" SelectedItem="{Binding RepasSelectionne}" 
+                              Height="40" Margin="0,0,0,20"/>
 
-                    <TextBlock Text="Nombre de portions :" />
-                    <StackPanel Orientation="Horizontal" Margin="0,5,0,10">
-                        <TextBox Text="{Binding NombrePortions, UpdateSourceTrigger=PropertyChanged, StringFormat=N2}" Width="50" Height="25" VerticalContentAlignment="Center"/>
-                        <TextBlock Text=" x " VerticalAlignment="Center" Margin="5,0"/>
-                        <TextBlock Text="{Binding AlimentSelectionne.PoidsPortion}" VerticalAlignment="Center"/>
-                        <TextBlock Text=" g (par portion)" VerticalAlignment="Center"/>
+                    <TextBlock Text="Portions" FontWeight="Bold" Margin="0,0,0,5"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,30">
+                        <TextBox Text="{Binding NombrePortions, UpdateSourceTrigger=PropertyChanged, StringFormat=N2}" 
+                                 Width="70" Height="40" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" FontWeight="Bold"/>
+                        <TextBlock Text=" × " VerticalAlignment="Center" Foreground="Gray" FontSize="16"/>
+                        <TextBlock Text="{Binding AlimentSelectionne.PoidsPortion, FallbackValue=100}" FontWeight="Bold" VerticalAlignment="Center" Foreground="{StaticResource MFPBlue}"/>
+                        <TextBlock Text=" g / portion" VerticalAlignment="Center" Foreground="Gray"/>
                     </StackPanel>
 
-                    <Button Content="Ajouter au journal journalier" 
-                            Command="{Binding AjouterAuJournalCommand}" 
-                            Height="35" Background="LightGreen" FontWeight="Bold"/>
+                    <Button Content="AJOUTER AU JOURNAL" Command="{Binding AjouterAuJournalCommand}" 
+                            Height="55" Style="{StaticResource ModernButtonStyle}" Background="#2ECC71"/>
                 </StackPanel>
             </Border>
         </DockPanel>
 
-        <DockPanel Grid.Column="1" LastChildFill="True" Margin="10,0,0,0">
-
-            <Button DockPanel.Dock="Bottom" 
-                    Content="Modifier mes Objectifs" 
-                    Height="40" Margin="0,10,0,0"
-                    Command="{Binding OuvrirFenetreObjectifsCommand}"/>
+        <DockPanel Grid.Column="1" LastChildFill="True">
+            <Button DockPanel.Dock="Bottom" Content="MODIFIER MES OBJECTIFS" Height="45" Margin="0,15,0,0"
+                    Style="{StaticResource ModernButtonStyle}" Command="{Binding OuvrirFenetreObjectifsCommand}"/>
 
             <StackPanel DockPanel.Dock="Top">
-                <Border Background="#EEE" Padding="10" CornerRadius="5" Margin="0,0,0,10">
-                    <StackPanel>
-                        <TextBlock Text="RESUME JOURNEE" FontWeight="Bold" HorizontalAlignment="Center"/>
-                        <Grid Margin="0,10,0,0">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Grid.Column="0" HorizontalAlignment="Center">
-                                <TextBlock Text="Objectif Calories" Foreground="Gray"/>
-                                <TextBlock Text="{Binding ObjectifCalories, Mode=OneWay}" FontSize="20" FontWeight="Bold" HorizontalAlignment="Center"/>
-                            </StackPanel>
-                            <StackPanel Grid.Column="1" HorizontalAlignment="Center">
-                                <TextBlock Text="Consommé" Foreground="Gray"/>
-                                <TextBlock Text="{Binding TotalCaloriesConsommees}" FontSize="20" FontWeight="Bold" Foreground="Orange" HorizontalAlignment="Center"/>
-                            </StackPanel>
-                        </Grid>
-                    </StackPanel>
+                <Border Background="{StaticResource MFPBlue}" Padding="25" CornerRadius="15" Margin="0,0,0,25">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" HorizontalAlignment="Center">
+                            <TextBlock Text="OBJECTIF" Foreground="White" FontSize="12" Opacity="0.8" HorizontalAlignment="Center"/>
+                            <TextBlock Text="{Binding ObjectifCalories, Mode=OneWay}" FontSize="36" FontWeight="Black" Foreground="White"/>
+                        </StackPanel>
+                        <TextBlock Grid.Column="1" Text="-" FontSize="40" Foreground="White" VerticalAlignment="Center" Margin="30,0" Opacity="0.3"/>
+                        <StackPanel Grid.Column="2" HorizontalAlignment="Center">
+                            <TextBlock Text="CONSOMMÉ" Foreground="White" FontSize="12" Opacity="0.8" HorizontalAlignment="Center"/>
+                            <TextBlock Text="{Binding TotalCaloriesConsommees}" FontSize="36" FontWeight="Black" Foreground="{StaticResource MFPYellow}"/>
+                        </StackPanel>
+                    </Grid>
                 </Border>
 
-                <Grid Margin="0,0,0,10">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-
-                    <StackPanel Grid.Column="0" Margin="2">
-                        <TextBlock Text="Protéines" FontWeight="Bold" HorizontalAlignment="Center"/>
-                        <TextBlock HorizontalAlignment="Center">
-                            <Run Text="{Binding TotalProteinesConsommees, StringFormat=N0}"/>
-                            <Run Text=" / "/>
-                            <Run Text="{Binding ObjectifProteines, Mode=OneWay}"/>
-                            <Run Text="g"/>
+                <UniformGrid Columns="3" Margin="0,0,0,25">
+                    <StackPanel Margin="10,0">
+                        <TextBlock Text="PROTÉINES" FontSize="11" FontWeight="Bold" Foreground="Gray" HorizontalAlignment="Center"/>
+                        <ProgressBar Value="{Binding TotalProteinesConsommees, Mode=OneWay}" Maximum="{Binding ObjectifProteines, Mode=OneWay}" 
+                                     Height="12" Foreground="{StaticResource MFPYellow}" Background="#E8E8E8" Margin="0,8"/>
+                        <TextBlock HorizontalAlignment="Center" FontSize="13">
+                            <Run Text="{Binding TotalProteinesConsommees, StringFormat=N0}" FontWeight="Bold"/>
+                            <Run Text=" / "/><Run Text="{Binding ObjectifProteines, Mode=OneWay}"/><Run Text="g"/>
                         </TextBlock>
-                        <ProgressBar Value="{Binding TotalProteinesConsommees, Mode=OneWay}" Maximum="{Binding ObjectifProteines, Mode=OneWay}" Height="10" Foreground="Blue"/>
                     </StackPanel>
-
-                    <StackPanel Grid.Column="1" Margin="2">
-                        <TextBlock Text="Glucides" FontWeight="Bold" HorizontalAlignment="Center"/>
-                        <TextBlock HorizontalAlignment="Center">
-                            <Run Text="{Binding TotalGlucidesConsommes, StringFormat=N0}"/>
-                            <Run Text=" / "/>
-                            <Run Text="{Binding ObjectifGlucides, Mode=OneWay}"/>
-                            <Run Text="g"/>
+                    <StackPanel Margin="10,0">
+                        <TextBlock Text="GLUCIDES" FontSize="11" FontWeight="Bold" Foreground="Gray" HorizontalAlignment="Center"/>
+                        <ProgressBar Value="{Binding TotalGlucidesConsommes, Mode=OneWay}" Maximum="{Binding ObjectifGlucides, Mode=OneWay}" 
+                                     Height="12" Foreground="{StaticResource MFPYellow}" Background="#E8E8E8" Margin="0,8"/>
+                        <TextBlock HorizontalAlignment="Center" FontSize="13">
+                            <Run Text="{Binding TotalGlucidesConsommes, StringFormat=N0}" FontWeight="Bold"/>
+                            <Run Text=" / "/><Run Text="{Binding ObjectifGlucides, Mode=OneWay}"/><Run Text="g"/>
                         </TextBlock>
-                        <ProgressBar Value="{Binding TotalGlucidesConsommes, Mode=OneWay}" Maximum="{Binding ObjectifGlucides, Mode=OneWay}" Height="10" Foreground="Green"/>
                     </StackPanel>
-
-                    <StackPanel Grid.Column="2" Margin="2">
-                        <TextBlock Text="Lipides" FontWeight="Bold" HorizontalAlignment="Center"/>
-                        <TextBlock HorizontalAlignment="Center">
-                            <Run Text="{Binding TotalLipidesConsommes, StringFormat=N0}"/>
-                            <Run Text=" / "/>
-                            <Run Text="{Binding ObjectifLipides, Mode=OneWay}"/>
-                            <Run Text="g"/>
+                    <StackPanel Margin="10,0">
+                        <TextBlock Text="LIPIDES" FontSize="11" FontWeight="Bold" Foreground="Gray" HorizontalAlignment="Center"/>
+                        <ProgressBar Value="{Binding TotalLipidesConsommes, Mode=OneWay}" Maximum="{Binding ObjectifLipides, Mode=OneWay}" 
+                                     Height="12" Foreground="{StaticResource MFPYellow}" Background="#E8E8E8" Margin="0,8"/>
+                        <TextBlock HorizontalAlignment="Center" FontSize="13">
+                            <Run Text="{Binding TotalLipidesConsommes, StringFormat=N0}" FontWeight="Bold"/>
+                            <Run Text=" / "/><Run Text="{Binding ObjectifLipides, Mode=OneWay}"/><Run Text="g"/>
                         </TextBlock>
-                        <ProgressBar Value="{Binding TotalLipidesConsommes, Mode=OneWay}" Maximum="{Binding ObjectifLipides, Mode=OneWay}" Height="10" Foreground="Red"/>
                     </StackPanel>
-                </Grid>
-
-                <TextBlock Text="Aliments consommés aujourd'hui :" FontWeight="Bold" Margin="0,10,0,5"/>
+                </UniformGrid>
             </StackPanel>
 
-            <ListView ItemsSource="{Binding JournalAlimentaire}" BorderThickness="1" BorderBrush="LightGray">
-                <ListView.View>
-                    <GridView>
-                        <GridViewColumn Header="Repas" DisplayMemberBinding="{Binding TypeRepas}" Width="80"/>
-                        <GridViewColumn Header="Aliment" DisplayMemberBinding="{Binding Aliment.Nom}" Width="150"/>
-                        <GridViewColumn Header="Portions" DisplayMemberBinding="{Binding NombrePortions}" Width="60"/>
-                        <GridViewColumn Header="Kcal" DisplayMemberBinding="{Binding CaloriesTotal}" Width="50"/>
-
-                        <GridViewColumn Header="Action" Width="80">
-                            <GridViewColumn.CellTemplate>
-                                <DataTemplate>
-                                    <Button Content="Supprimer l'entrée" Background="Red" Foreground="White" 
-                                Padding="5,0" BorderThickness="0" Cursor="Hand"
-                                Command="{Binding DataContext.SupprimerDuJournalCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                CommandParameter="{Binding}" />
-                                </DataTemplate>
-                            </GridViewColumn.CellTemplate>
-                        </GridViewColumn>
-
-                    </GridView>
-                </ListView.View>
-            </ListView>
+            <Border Background="White" CornerRadius="15" Padding="10">
+                <ListView ItemsSource="{Binding JournalAlimentaire}" Style="{StaticResource ModernListView}">
+                    <ListView.View>
+                        <GridView>
+                            <GridViewColumn Header="Moment" DisplayMemberBinding="{Binding TypeRepas}" Width="100"/>
+                            <GridViewColumn Header="Aliment" DisplayMemberBinding="{Binding NomAliment}" Width="200"/>
+                            <GridViewColumn Header="Portions" DisplayMemberBinding="{Binding NombrePortions, StringFormat=N1}" Width="80"/>
+                            <GridViewColumn Header="Calories" Width="90">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding CaloriesTotal, StringFormat={}{0:N0}}" FontWeight="Bold" Foreground="{StaticResource MFPBlue}"/>
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                            <GridViewColumn Header="Action" Width="110">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Content="Supprimer" 
+                                                Command="{Binding DataContext.SupprimerDuJournalCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                CommandParameter="{Binding}" Background="#FFF0F0" Foreground="#D32F2F" FontSize="11" FontWeight="Bold" Padding="12,4" BorderBrush="#FFD0D0">
+                                            <Button.Resources>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="CornerRadius" Value="5"/>
+                                                </Style>
+                                            </Button.Resources>
+                                        </Button>
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                        </GridView>
+                    </ListView.View>
+                </ListView>
+            </Border>
         </DockPanel>
     </Grid>
 </Window>

@@ -18,7 +18,6 @@ namespace MyFitnessBuddy.ViewModel
             _dialogService = dialogService;
             _alimentOriginal = alimentAEditer;
 
-            // 1. On copie les valeurs de l'aliment dans nos propriétés pour l'affichage
             Nom = _alimentOriginal.Nom;
             PoidsPortion = _alimentOriginal.PoidsPortion;
             Calories = _alimentOriginal.Calories;
@@ -31,7 +30,6 @@ namespace MyFitnessBuddy.ViewModel
         }
 
         // --- PROPRIÉTÉS ---
-        // (On utilise des champs privés pour la modification)
 
         private string _nom;
         public string Nom { get => _nom; set { _nom = value; OnPropertyChanged(); } }
@@ -60,7 +58,6 @@ namespace MyFitnessBuddy.ViewModel
 
         private void Sauvegarder(object? obj)
         {
-            // Mise à jour de l'objet original
             _alimentOriginal.Nom = Nom;
             _alimentOriginal.PoidsPortion = PoidsPortion;
             _alimentOriginal.Calories = Calories;
@@ -68,7 +65,6 @@ namespace MyFitnessBuddy.ViewModel
             _alimentOriginal.Glucides = Glucides;
             _alimentOriginal.Lipides = Lipides;
 
-            // EF Core le sait déjà car on modifie l'objet suivi, mais Update() est sûr.
             _context.Aliments.Update(_alimentOriginal);
             _context.SaveChanges();
 

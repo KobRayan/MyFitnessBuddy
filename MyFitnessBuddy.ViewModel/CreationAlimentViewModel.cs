@@ -8,7 +8,7 @@ namespace MyFitnessBuddy.ViewModel
     {
         private readonly AppDbContext _context;
 
-        // Événement pour prévenir la Vue qu'on a fini (pour fermer la fenêtre)
+        // Événement pour prévenir la Vue qu'on a fini
         public Action? RequestClose { get; set; }
         public event Action? AlimentCreeAvecSucces;
 

@@ -27,14 +27,11 @@ namespace MyFitnessBuddy.ViewModel
             OuvrirFenetreCreationCommand = new RelayCommand(OuvrirFenetreCreation);
             OuvrirFenetreObjectifsCommand = new RelayCommand(OuvrirFenetreObjectifs);
 
-            // Chargement initial
             ChargerDonnees();
         }
 
-        // Liste des aliments disponibles en BDD
         public ObservableCollection<Aliment> AlimentsDisponibles { get; set; } = new ObservableCollection<Aliment>();
 
-        // Liste des choix de repas (Enum)
         public IEnumerable<TypeRepas> ListeDesRepas => Enum.GetValues(typeof(TypeRepas)).Cast<TypeRepas>();
 
 
@@ -76,7 +73,6 @@ namespace MyFitnessBuddy.ViewModel
 
         public ObservableCollection<AlimentConsommeViewModel> JournalAlimentaire { get; set; } = new ObservableCollection<AlimentConsommeViewModel>();
 
-        // Objectifs (Pour l'instant en dur, plus tard via une table User ou Settings)
         public double ObjectifCalories => (_mesObjectifs?.Proteines ?? 0) * 4 + (_mesObjectifs?.Glucides ?? 0) * 4 + (_mesObjectifs?.Lipides ?? 0) * 9;
         public double ObjectifProteines => _mesObjectifs?.Proteines ?? 0;
         public double ObjectifGlucides => _mesObjectifs?.Glucides ?? 0;
@@ -195,7 +191,6 @@ namespace MyFitnessBuddy.ViewModel
 
         private bool CanAjouterAuJournal(object obj)
         {
-            // On ne peut ajouter que si un aliment est sélectionné
             return AlimentSelectionne != null;
         }
 
@@ -203,10 +198,8 @@ namespace MyFitnessBuddy.ViewModel
         {
             if (AlimentSelectionne == null) return;
 
-            // 1. Calcul du poids réel consommé
             double poidsReel = NombrePortions * AlimentSelectionne.PoidsPortion;
 
-            // 2. Création de l'entité
             var nouvelleEntree = new AlimentConsomme
             {
                 AlimentId = AlimentSelectionne.Id,
@@ -218,14 +211,12 @@ namespace MyFitnessBuddy.ViewModel
             _context.Journal.Add(nouvelleEntree);
             _context.SaveChanges();
 
-            // on lie l'objet Aliment manuellement à l'entrée qu'on vient de créer
             nouvelleEntree.Aliment = AlimentSelectionne;
 
             JournalAlimentaire.Add(new AlimentConsommeViewModel(nouvelleEntree));
             RecalculerTotaux();
 
             // Reset UI
-            // NombrePortions = 1; // Optionnel : remettre à 1 après ajout
         }
 
         private void SupprimerDuJournal(object param)
@@ -245,23 +236,20 @@ namespace MyFitnessBuddy.ViewModel
 
         // --- NAVIGATION & POPUPS (On utilise des Actions pour plus tard) ---
 
-            // Définis ces Actions dans le VM, la Vue (MainWindow.xaml.cs) s'y abonnera.
         public Action<CreationAlimentViewModel>? RequestOpenCreationWindow { get; set; }
         public Action<ObjectifsViewModel>? RequestOpenObjectifsWindow { get; set; }
         public Action<EditionAlimentViewModel>? RequestOpenEditionWindow { get; set; }
 
         private void OuvrirFenetreCreation(object obj)
         {
-            // 1. Le MainViewModel prépare le terrain
             var creationVm = new CreationAlimentViewModel(_context);
-            // 2. Le MainViewModel écoute directement le résultat (C'est ICI la pureté MVVM !)
-            // Dès que creationVm crie "Succès", MainViewModel lance son rafraîchissement.
+
             creationVm.AlimentCreeAvecSucces += () =>
             {
                 this.RafraichirListeAliments();
             };
 
-            // 3. On demande à la vue d'afficher ce ViewModel précis
+            // On demande à la vue d'afficher ce ViewModel précis
             RequestOpenCreationWindow?.Invoke(creationVm);
         }
 
