@@ -8,6 +8,7 @@ namespace MyFitnessBuddy.Data
     {
         public DbSet<Aliment> Aliments { get; set; }
         public DbSet<AlimentConsomme> Journal { get; set; }
+        public DbSet<Objectifs> ObjectifsUsers { get; set; }
 
 
         // This method configures the database connection.

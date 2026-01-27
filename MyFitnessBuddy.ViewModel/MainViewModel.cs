@@ -13,6 +13,8 @@ namespace MyFitnessBuddy.ViewModel
         private readonly AppDbContext _context;
         private readonly IDialogService _dialogService;
 
+        private Objectifs _mesObjectifs;
+
         public MainViewModel(AppDbContext context, IDialogService dialogService)
         {
             _context = context;
@@ -20,6 +22,7 @@ namespace MyFitnessBuddy.ViewModel
 
             // Initialisation des commandes
             AjouterAuJournalCommand = new RelayCommand(AjouterAuJournal, CanAjouterAuJournal);
+            SupprimerDuJournalCommand = new RelayCommand(SupprimerDuJournal);
             InspecterAlimentCommand = new RelayCommand(InspecterAliment);
             OuvrirFenetreCreationCommand = new RelayCommand(OuvrirFenetreCreation);
             OuvrirFenetreObjectifsCommand = new RelayCommand(OuvrirFenetreObjectifs);
@@ -74,10 +77,11 @@ namespace MyFitnessBuddy.ViewModel
         public ObservableCollection<AlimentConsommeViewModel> JournalAlimentaire { get; set; } = new ObservableCollection<AlimentConsommeViewModel>();
 
         // Objectifs (Pour l'instant en dur, plus tard via une table User ou Settings)
-        public double ObjectifCalories { get; set; } = 4250;
-        public double ObjectifProteines { get; set; } = 216;
-        public double ObjectifGlucides { get; set; } = 585;
-        public double ObjectifLipides { get; set; } = 115;
+        public double ObjectifCalories => (_mesObjectifs?.Proteines ?? 0) * 4 + (_mesObjectifs?.Glucides ?? 0) * 4 + (_mesObjectifs?.Lipides ?? 0) * 9;
+        public double ObjectifProteines => _mesObjectifs?.Proteines ?? 0;
+        public double ObjectifGlucides => _mesObjectifs?.Glucides ?? 0;
+        public double ObjectifLipides => _mesObjectifs?.Lipides ?? 0;
+
 
         // Totaux consommés calculés
         private double _totalCaloriesConsommees;
@@ -112,6 +116,7 @@ namespace MyFitnessBuddy.ViewModel
         // --- COMMANDES ---
 
         public RelayCommand AjouterAuJournalCommand { get; }
+        public RelayCommand SupprimerDuJournalCommand { get; }
         public RelayCommand InspecterAlimentCommand { get; }
         public RelayCommand OuvrirFenetreCreationCommand { get; }
         public RelayCommand OuvrirFenetreObjectifsCommand { get; }
@@ -120,8 +125,21 @@ namespace MyFitnessBuddy.ViewModel
 
         private void ChargerDonnees()
         {
-            // 1. Charger les aliments (Look-up)
-            _context.Database.EnsureCreated(); // S'assure que la DB existe
+            _context.Database.EnsureCreated();
+
+            _mesObjectifs = _context.ObjectifsUsers.FirstOrDefault();
+
+            if (_mesObjectifs == null)
+            {
+                _mesObjectifs = new Objectifs
+                {
+                    Proteines = 216,
+                    Glucides = 551,
+                    Lipides = 115
+                };
+                _context.ObjectifsUsers.Add(_mesObjectifs);
+                _context.SaveChanges();
+            }
 
             var alimentsDb = _context.Aliments.ToList();
             AlimentsDisponibles.Clear();
@@ -210,28 +228,73 @@ namespace MyFitnessBuddy.ViewModel
             // NombrePortions = 1; // Optionnel : remettre à 1 après ajout
         }
 
+        private void SupprimerDuJournal(object param)
+        {
+            if (param is AlimentConsommeViewModel itemASupprimer)
+            {
+                if (_dialogService.Confirm("Voulez-vous vraiment supprimer cet aliment ?", "Suppression"))
+                {
+                    _context.Journal.Remove(itemASupprimer.Model);
+                    _context.SaveChanges();
+
+                    JournalAlimentaire.Remove(itemASupprimer);
+                    RecalculerTotaux();
+                }
+            }
+        }
+
         // --- NAVIGATION & POPUPS (On utilise des Actions pour plus tard) ---
 
-        // Définis ces Actions dans le VM, la Vue (MainWindow.xaml.cs) s'y abonnera.
-        public Action RequestOpenCreationWindow { get; set; }
-        public Action RequestOpenObjectifsWindow { get; set; }
+            // Définis ces Actions dans le VM, la Vue (MainWindow.xaml.cs) s'y abonnera.
+        public Action<CreationAlimentViewModel>? RequestOpenCreationWindow { get; set; }
+        public Action<ObjectifsViewModel>? RequestOpenObjectifsWindow { get; set; }
+        public Action<EditionAlimentViewModel>? RequestOpenEditionWindow { get; set; }
 
         private void OuvrirFenetreCreation(object obj)
         {
-            // Déclenche l'action que la vue écoute
-            RequestOpenCreationWindow?.Invoke();
+            // 1. Le MainViewModel prépare le terrain
+            var creationVm = new CreationAlimentViewModel(_context);
+            // 2. Le MainViewModel écoute directement le résultat (C'est ICI la pureté MVVM !)
+            // Dès que creationVm crie "Succès", MainViewModel lance son rafraîchissement.
+            creationVm.AlimentCreeAvecSucces += () =>
+            {
+                this.RafraichirListeAliments();
+            };
+
+            // 3. On demande à la vue d'afficher ce ViewModel précis
+            RequestOpenCreationWindow?.Invoke(creationVm);
         }
 
         private void OuvrirFenetreObjectifs(object obj)
         {
-            RequestOpenObjectifsWindow?.Invoke();
+            var objectifsVM = new ObjectifsViewModel(_context, _mesObjectifs);
+            objectifsVM.ObjectifsSauvegardes += () =>
+            {
+                OnPropertyChanged(nameof(ObjectifCalories));
+                OnPropertyChanged(nameof(ObjectifProteines));
+                OnPropertyChanged(nameof(ObjectifGlucides));
+                OnPropertyChanged(nameof(ObjectifLipides));
+
+                RecalculerTotaux();
+            };
+
+            RequestOpenObjectifsWindow?.Invoke(objectifsVM);
         }
 
-        private void InspecterAliment(object obj)
+        private void InspecterAliment(object? obj)
         {
             if (AlimentSelectionne != null)
             {
-                _dialogService.ShowMessage(AlimentSelectionne.ToString());
+                var editionVm = new EditionAlimentViewModel(_context, _dialogService, AlimentSelectionne);
+
+                editionVm.AlimentModifieOuSupprime += () =>
+                {
+                    RafraichirListeAliments();
+                    RafraichirJournal();
+                    AlimentSelectionne = null;
+                };
+
+                RequestOpenEditionWindow?.Invoke(editionVm);
             }
         }
 

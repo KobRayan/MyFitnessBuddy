@@ -23,35 +23,59 @@ namespace MyFitnessBuddy
             IDialogService dialogService = new WpfDialogService();
 
             // 3. Créer le ViewModel en lui donnant ("injectant") ses dépendances
-            MainViewModel vm = new MainViewModel(db, dialogService);
+            MainViewModel mainVM = new MainViewModel(db, dialogService);
 
             // ============================================================
             // 4. NAVIGATION (Le lien entre le ViewModel et les Fenêtres)
             // ============================================================
 
-            // Quand le ViewModel demande à ouvrir la fenêtre de création...
-            vm.RequestOpenCreationWindow += () =>
+            // Abonnement à l'event
+            mainVM.RequestOpenCreationWindow += (vmEnfant) =>
             {
                 CreationAlimentWindow fenetreCreation = new CreationAlimentWindow();
 
-                // ASTUCE : On partage le MÊME ViewModel pour cette fenêtre !
-                // Comme ça, la fenêtre de création peut remplir les variables du MainViewModel
-                fenetreCreation.DataContext = vm;
+                var creationVm = new CreationAlimentViewModel(db);
+                vmEnfant.RequestClose += () =>
+                {
+                    fenetreCreation.Close();
+                };
 
-                fenetreCreation.ShowDialog(); // Ouvre en mode bloquant
+                fenetreCreation.DataContext = vmEnfant;
+
+                fenetreCreation.ShowDialog();
+
             };
 
             // Quand le ViewModel demande à ouvrir les objectifs...
-            vm.RequestOpenObjectifsWindow += () =>
+            mainVM.RequestOpenObjectifsWindow += (objectifsVm) =>
             {
                 ObjectifsWindow fenetreObjectifs = new ObjectifsWindow();
-                fenetreObjectifs.DataContext = vm; // On partage aussi le VM
+                objectifsVm.RequestClose += () => fenetreObjectifs.Close();
+                fenetreObjectifs.DataContext = objectifsVm;
+
                 fenetreObjectifs.ShowDialog();
             };
 
+            mainVM.RequestOpenEditionWindow += (editionVm) =>
+            {
+                EditionAlimentWindow fenetreEdition = new EditionAlimentWindow();
+
+                // On ferme la fenêtre quand le VM le demande
+                editionVm.RequestClose += () =>
+                {
+                    fenetreEdition.Close();
+                };
+
+                fenetreEdition.DataContext = editionVm;
+                fenetreEdition.ShowDialog();
+            };
+
             // 5. Lier le ViewModel à la Vue (Le DataBinding magique)
-            this.DataContext = vm;
+            this.DataContext = mainVM;
         }
+
+           
+        
 
     }
 }

@@ -12,7 +12,7 @@
         <DockPanel Grid.Column="0" LastChildFill="True" Margin="0,0,10,0">
 
             <Button DockPanel.Dock="Bottom" 
-                    Content="➕ Créer un nouvel Aliment (Base de données)" 
+                    Content="Créer un nouvel Aliment (Base de données)" 
                     Height="40" Margin="0,10,0,0"
                     Command="{Binding OuvrirFenetreCreationCommand}"/>
 
@@ -37,7 +37,7 @@
 
                     <TextBlock Text="Nombre de portions :" />
                     <StackPanel Orientation="Horizontal" Margin="0,5,0,10">
-                        <TextBox Text="{Binding NombrePortions, UpdateSourceTrigger=PropertyChanged}" Width="50" Height="25" VerticalContentAlignment="Center"/>
+                        <TextBox Text="{Binding NombrePortions, UpdateSourceTrigger=PropertyChanged, StringFormat=N2}" Width="50" Height="25" VerticalContentAlignment="Center"/>
                         <TextBlock Text=" x " VerticalAlignment="Center" Margin="5,0"/>
                         <TextBlock Text="{Binding AlimentSelectionne.PoidsPortion}" VerticalAlignment="Center"/>
                         <TextBlock Text=" g (par portion)" VerticalAlignment="Center"/>
@@ -53,7 +53,7 @@
         <DockPanel Grid.Column="1" LastChildFill="True" Margin="10,0,0,0">
 
             <Button DockPanel.Dock="Bottom" 
-                    Content="⚙ Modifier mes Objectifs" 
+                    Content="Modifier mes Objectifs" 
                     Height="40" Margin="0,10,0,0"
                     Command="{Binding OuvrirFenetreObjectifsCommand}"/>
 
@@ -68,7 +68,7 @@
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0" HorizontalAlignment="Center">
                                 <TextBlock Text="Objectif Calories" Foreground="Gray"/>
-                                <TextBlock Text="{Binding ObjectifCalories}" FontSize="20" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                <TextBlock Text="{Binding ObjectifCalories, Mode=OneWay}" FontSize="20" FontWeight="Bold" HorizontalAlignment="Center"/>
                             </StackPanel>
                             <StackPanel Grid.Column="1" HorizontalAlignment="Center">
                                 <TextBlock Text="Consommé" Foreground="Gray"/>
@@ -90,10 +90,10 @@
                         <TextBlock HorizontalAlignment="Center">
                             <Run Text="{Binding TotalProteinesConsommees, StringFormat=N0}"/>
                             <Run Text=" / "/>
-                            <Run Text="{Binding ObjectifProteines}"/>
+                            <Run Text="{Binding ObjectifProteines, Mode=OneWay}"/>
                             <Run Text="g"/>
                         </TextBlock>
-                        <ProgressBar Value="{Binding TotalProteinesConsommees}" Maximum="{Binding ObjectifProteines}" Height="10" Foreground="Blue"/>
+                        <ProgressBar Value="{Binding TotalProteinesConsommees, Mode=OneWay}" Maximum="{Binding ObjectifProteines, Mode=OneWay}" Height="10" Foreground="Blue"/>
                     </StackPanel>
 
                     <StackPanel Grid.Column="1" Margin="2">
@@ -101,10 +101,10 @@
                         <TextBlock HorizontalAlignment="Center">
                             <Run Text="{Binding TotalGlucidesConsommes, StringFormat=N0}"/>
                             <Run Text=" / "/>
-                            <Run Text="{Binding ObjectifGlucides}"/>
+                            <Run Text="{Binding ObjectifGlucides, Mode=OneWay}"/>
                             <Run Text="g"/>
                         </TextBlock>
-                        <ProgressBar Value="{Binding TotalGlucidesConsommes}" Maximum="{Binding ObjectifGlucides}" Height="10" Foreground="Green"/>
+                        <ProgressBar Value="{Binding TotalGlucidesConsommes, Mode=OneWay}" Maximum="{Binding ObjectifGlucides, Mode=OneWay}" Height="10" Foreground="Green"/>
                     </StackPanel>
 
                     <StackPanel Grid.Column="2" Margin="2">
@@ -112,10 +112,10 @@
                         <TextBlock HorizontalAlignment="Center">
                             <Run Text="{Binding TotalLipidesConsommes, StringFormat=N0}"/>
                             <Run Text=" / "/>
-                            <Run Text="{Binding ObjectifLipides}"/>
+                            <Run Text="{Binding ObjectifLipides, Mode=OneWay}"/>
                             <Run Text="g"/>
                         </TextBlock>
-                        <ProgressBar Value="{Binding TotalLipidesConsommes}" Maximum="{Binding ObjectifLipides}" Height="10" Foreground="Red"/>
+                        <ProgressBar Value="{Binding TotalLipidesConsommes, Mode=OneWay}" Maximum="{Binding ObjectifLipides, Mode=OneWay}" Height="10" Foreground="Red"/>
                     </StackPanel>
                 </Grid>
 
@@ -129,6 +129,18 @@
                         <GridViewColumn Header="Aliment" DisplayMemberBinding="{Binding Aliment.Nom}" Width="150"/>
                         <GridViewColumn Header="Portions" DisplayMemberBinding="{Binding NombrePortions}" Width="60"/>
                         <GridViewColumn Header="Kcal" DisplayMemberBinding="{Binding CaloriesTotal}" Width="50"/>
+
+                        <GridViewColumn Header="Action" Width="80">
+                            <GridViewColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Button Content="Supprimer l'entrée" Background="Red" Foreground="White" 
+                                Padding="5,0" BorderThickness="0" Cursor="Hand"
+                                Command="{Binding DataContext.SupprimerDuJournalCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                CommandParameter="{Binding}" />
+                                </DataTemplate>
+                            </GridViewColumn.CellTemplate>
+                        </GridViewColumn>
+
                     </GridView>
                 </ListView.View>
             </ListView>
