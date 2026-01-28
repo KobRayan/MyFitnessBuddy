@@ -1,0 +1,69 @@
+﻿<Window x:Class="MyFitnessBuddy.CreationAlimentWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Nouvel Aliment" Height="550" Width="380"
+        Background="#F4F7F9" WindowStartupLocation="CenterOwner">
+    <Window.Resources>
+        <SolidColorBrush x:Key="MFPBlue" Color="#0072BC"/>
+        <Style TargetType="TextBox">
+            <Setter Property="Height" Value="35"/>
+            <Setter Property="Margin" Value="0,5,0,15"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Padding" Value="8,0"/>
+            <Style.Resources>
+                <Style TargetType="Border">
+                    <Setter Property="CornerRadius" Value="6"/>
+                </Style>
+            </Style.Resources>
+        </Style>
+    </Window.Resources>
+
+    <Border Background="White" CornerRadius="15" Margin="15" Padding="20">
+        <StackPanel>
+            <TextBlock Text="CRÉER UN ALIMENT" FontSize="20" FontWeight="Black" Foreground="{StaticResource MFPBlue}" Margin="0,0,0,20" HorizontalAlignment="Center"/>
+
+            <TextBlock Text="Nom de l'aliment" FontWeight="Bold" Foreground="#666"/>
+            <TextBox Text="{Binding NouvelAlimentNom, UpdateSourceTrigger=PropertyChanged}"/>
+
+            <TextBlock Text="Poids d'une portion (g)" FontWeight="Bold" Foreground="#666"/>
+            <TextBox Text="{Binding NouvelAlimentPoidsPortion}"/>
+
+            <UniformGrid Columns="2">
+                <StackPanel Margin="0,0,5,0">
+                    <TextBlock Text="Calories (kcal)" FontWeight="Bold" Foreground="#666"/>
+                    <TextBox Text="{Binding NouvelAlimentCalories}"/>
+                </StackPanel>
+                <StackPanel Margin="5,0,0,0">
+                    <TextBlock Text="Protéines (g)" FontWeight="Bold" Foreground="#666"/>
+                    <TextBox Text="{Binding NouvelAlimentProteines}"/>
+                </StackPanel>
+            </UniformGrid>
+
+            <UniformGrid Columns="2">
+                <StackPanel Margin="0,0,5,0">
+                    <TextBlock Text="Glucides (g)" FontWeight="Bold" Foreground="#666"/>
+                    <TextBox Text="{Binding NouvelAlimentGlucides}"/>
+                </StackPanel>
+                <StackPanel Margin="5,0,0,0">
+                    <TextBlock Text="Lipides (g)" FontWeight="Bold" Foreground="#666"/>
+                    <TextBox Text="{Binding NouvelAlimentLipides}"/>
+                </StackPanel>
+            </UniformGrid>
+
+            <Grid Margin="0,10,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="2*"/>
+                </Grid.ColumnDefinitions>
+                <Button Grid.Column="0" Content="Reset" Command="{Binding ReinitialiserFormulaireCommand}" Margin="0,0,5,0" Background="Transparent" BorderBrush="Gray" Height="45"/>
+                <Button Grid.Column="1" Content="ENREGISTRER" Command="{Binding SauvegarderAlimentCommand}" Margin="5,0,0,0" Background="#2ECC71" Foreground="White" FontWeight="Bold" Height="45">
+                    <Button.Resources>
+                        <Style TargetType="Border">
+                            <Setter Property="CornerRadius" Value="8"/>
+                        </Style>
+                    </Button.Resources>
+                </Button>
+            </Grid>
+        </StackPanel>
+    </Border>
+</Window>
